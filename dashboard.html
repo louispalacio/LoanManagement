@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    {% with message = get_flashed_messages(with_categories=true) %}
+        {% if message %}
+            {% for category, message in message %}
+                <div class="flash {{category}}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h1>Dashboard</h1>
+    <h2>Account Number: {{ account.account_number }}</h2>
+    <p class="balance">Balance: ${{ balance }}</p>
+
+    <h2>Deposit / Withdraw</h2>
+    <form method="post">
+        Amount: <input type="number" name="amount" placeholder="amount" required>
+        <button name="action" value="deposit">Deposit</button>
+        <button name="action" value="withdraw">Withdraw</button>
+    </form>
+
+    
+    <h2>Apply for a Loan</h2>
+    <form method="post">
+        Amount: <input type="number" name="amount" required>
+        Purpose: <input type="text" name="purpose" placeholder="e.g. Business, Education" required>
+        <button name="action" value="apply_loan">Submit Loan Application</button>
+    </form>
+
+    
+    <h2>Make a Loan Repayment</h2>
+    <form method="post">
+        Amount: <input type="number" name="amount" required>
+        <button name="action" value="repayment">Make Repayment</button>
+    </form>
+
+    
+    <h3>My Loan Applications</h3>
+    <table style="width:100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #2c5364;">
+                <th style="padding: 8px 0; text-align: left;">Loan ID</th>
+                <th style="padding: 8px 0; text-align: left;">Amount</th>
+                <th style="padding: 8px 0; text-align: left;">Purpose</th>
+                <th style="padding: 8px 0; text-align: left;">Date</th>
+                <th style="padding: 8px 0; text-align: left;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in account.loans %}
+                <tr style="border-bottom: 1px solid #ccc;">
+                    <td style="padding: 8px 0;">{{ loan.loan_id }}</td>
+                    <td style="padding: 8px 0;">${{ loan.amount }}</td>
+                    <td style="padding: 8px 0;">{{ loan.purpose }}</td>
+                    <td style="padding: 8px 0;">{{ loan.timestamp }}</td>
+                    <td style="padding: 8px 0;">
+                     
+                        <span class="status-{{ loan.status }}">{{ loan.status | upper }}</span>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" style="color:gray; padding: 8px 0;">No loan applications yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+    <a href="/transfer">Transfer Funds</a>
+    <a href="/logout">Logout</a>
+
+    <h3>Transaction History</h3>
+    <table style="width:100%; border-collapse: collapse;">
+        <tbody>
+            {% for tx in transaction %}
+                <tr style="border-bottom: 1px solid #ccc;">
+                    <td style="padding: 8px 0;">{{ tx }}</td>
+                </tr>
+            {% else %}
+                <tr><td style="color:gray;">No transactions yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 10px;">
+        <a href="/my_profile" style="color: green;">Profile</a>
+        <a href="/download_statement" style="color: green;">Download Statement</a>
+        <a href="/download_pdf_format" style="color: green;">Download PDF File</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Page</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+
+    {% with message = get_flashed_messages(with_categories=true) %}
+        {% if message %}
+            {% for category, message in message %}
+                <div class="flash {{category}}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h3>Admin Page</h3>
+
+    <table style="width: 80%;">
+        <tr>
+            <th>Name</th>
+            <th>Balance</th>
+            <th>Transactions</th>
+        </tr>
+
+        {% for acc in account %}
+        <tr>
+            <td>{{acc.name}}</td>
+            <td>{{acc.balance}}</td>
+            <td>{{acc.transaction|length}}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    <h3>Loan Applications</h3>
+    <table style="width: 100%;">
+        <tr>
+            <th>Account</th>
+            <th>Loan ID</th>
+            <th>Amount</th>
+            <th>Purpose</th>
+            <th>Date</th>
+            <th>Status</th>
+           
+            <th>Action</th>
+        </tr>
+
+        {% for acc in account %}
+            {% for loan in acc.loans %}
+            <tr>
+                <td>{{ acc.name }}</td>
+                <td>{{ loan.loan_id }}</td>
+                <td>${{ loan.amount }}</td>
+                <td>{{ loan.purpose }}</td>
+                <td>{{ loan.timestamp }}</td>
+                <td>
+                    
+                    <span class="status-{{ loan.status }}">{{ loan.status | upper }}</span>
+                </td>
+                <td>
+                   
+                    {% if loan.status == 'pending' %}
+                    <form method="post" action="/admin/loan_action" style="display:inline;">
+                        <input type="hidden" name="account_name" value="{{ acc.name }}">
+                        <input type="hidden" name="loan_id" value="{{ loan.loan_id }}">
+                        <button name="action" value="approve" class="btn-approve">Approve</button>
+                        <button name="action" value="reject" class="btn-reject">Reject</button>
+                    </form>
+                    {% else %}
+                    <span style="color: gray;">Reviewed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            {% endfor %}
+        {% endfor %}
+
+       
+        {% set ns = namespace(has_loans=false) %}
+        {% for acc in account %}
+            {% if acc.loans | length > 0 %}
+                {% set ns.has_loans = true %}
+            {% endif %}
+        {% endfor %}
+        {% if not ns.has_loans %}
+        <tr>
+            <td colspan="7" style="color: gray; text-align: center; padding: 10px;">No loan applications found.</td>
+        </tr>
+        {% endif %}
+
+    </table>
+
+    <a href="/dashboard"> Back </a>
+
+</div>
+</body>
+</html>
